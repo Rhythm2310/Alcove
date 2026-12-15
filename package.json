@@ -1,0 +1,29 @@
+{
+  "name": "alcove",
+  "description": "Offline desktop study timer, subject checklist, and session log powered by Bun, Svelte, and SQLite.",
+  "license": "MIT",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "compile": "bun run scripts/build-exe.ts",
+    "start": "bun run build && bun run index.ts",
+    "dev": "vite",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/bun": "latest",
+    "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "peerDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "bits-ui": "^2.24.1",
+    "svelte": "^5.61.0",
+    "webview-bun": "^2.4.0"
+  }
+}
