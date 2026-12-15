@@ -127,6 +127,29 @@ webview.bind("setWindowTitle", (title: unknown) => {
   }
 });
 
+const ALLOWED_EXTERNAL_URLS = new Set([
+  "https://github.com/Rhythm2310",
+  "https://github.com/Rhythm2310/Alcove",
+]);
+
+webview.bind("openExternal", (url: unknown) => {
+  if (typeof url !== "string" || !ALLOWED_EXTERNAL_URLS.has(url)) {
+    return false;
+  }
+  try {
+    if (process.platform === "win32") {
+      Bun.spawn(["cmd", "/c", "start", "", url], { stdout: "ignore", stderr: "ignore" });
+    } else if (process.platform === "darwin") {
+      Bun.spawn(["open", url], { stdout: "ignore", stderr: "ignore" });
+    } else {
+      Bun.spawn(["xdg-open", url], { stdout: "ignore", stderr: "ignore" });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+});
+
 webview.setHTML(html);
 
 try {

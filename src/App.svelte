@@ -46,9 +46,11 @@
   import TrackerPanel from "./components/TrackerPanel.svelte";
   import SettingsDialog from "./components/SettingsDialog.svelte";
   import ManualSessionDialog from "./components/ManualSessionDialog.svelte";
+  import AboutDialog from "./components/AboutDialog.svelte";
 
   interface HostBridge extends HostBridgeRpc {
     setWindowTitle?: (title: string) => Promise<void>;
+    openExternal?: (url: string) => Promise<boolean>;
     winGetState?: () => Promise<WindowState>;
     winMinimize?: () => Promise<void>;
     winToggleMaximize?: () => Promise<WindowState>;
@@ -98,6 +100,7 @@
   let zenMode = $state(false);
   let settingsOpen = $state(false);
   let manualOpen = $state(false);
+  let aboutOpen = $state(false);
   let soundPopoverOpen = $state(false);
   let deskMenuOpen = $state(false);
   let winState = $state<WindowState>({
@@ -147,6 +150,14 @@
     void runViewTransition("manual", () => {
       manualOpen = next;
     }, isReduced);
+  }
+
+  function openExternalUrl(url: string) {
+    if (host.openExternal) {
+      void host.openExternal(url);
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function setZenMode(next: boolean) {
@@ -783,6 +794,7 @@
         (zenMode || winState.fullscreen) &&
         !settingsOpen &&
         !manualOpen &&
+        !aboutOpen &&
         !soundPopoverOpen &&
         !deskMenuOpen
       ) {
@@ -800,7 +812,7 @@
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
         target?.isContentEditable;
-      if (editing || settingsOpen || manualOpen || soundPopoverOpen) {
+      if (editing || settingsOpen || manualOpen || aboutOpen || soundPopoverOpen) {
         return;
       }
       if (e.key === "?") {
@@ -947,7 +959,7 @@
                 <Tooltip.Content side="bottom" sideOffset={8} forceMount>
                   {#snippet child({ wrapperProps, props, open })}
                     <div {...wrapperProps}>
-                      {#if open && !soundPopoverOpen}
+                      {#if open && !soundPopoverOpen && !aboutOpen && !settingsOpen && !manualOpen}
                         <div {...props} class="tooltip-box" transition:fly={{ y: -4, duration: 140 }}>
                           {snap.settings.ambientKind === "off"
                             ? "Soundscape (M)"
@@ -1036,7 +1048,7 @@
               <Tooltip.Content side="bottom" sideOffset={8} forceMount>
                 {#snippet child({ wrapperProps, props, open })}
                   <div {...wrapperProps}>
-                    {#if open}
+                    {#if open && !aboutOpen && !settingsOpen && !manualOpen}
                       <div {...props} class="tooltip-box" transition:fly={{ y: -4, duration: 140 }}>
                         Preferences
                       </div>
@@ -1065,7 +1077,7 @@
                 <Tooltip.Content side="bottom" sideOffset={8} forceMount>
                   {#snippet child({ wrapperProps, props, open })}
                     <div {...wrapperProps}>
-                      {#if open && !deskMenuOpen}
+                      {#if open && !deskMenuOpen && !aboutOpen && !settingsOpen && !manualOpen}
                         <div {...props} class="tooltip-box" transition:fly={{ y: -4, duration: 140 }}>
                           Desk &amp; shortcuts (?)
                         </div>
@@ -1123,6 +1135,23 @@
                           <li><span>Zen fullscreen</span><kbd>Z / F11</kbd></li>
                           <li><span>Switch mode</span><kbd>1–3</kbd></li>
                         </ul>
+
+                        <Separator.Root class="sep-h" />
+
+                        <Button.Root
+                          class="menu-action-row"
+                          onclick={() => {
+                            deskMenuOpen = false;
+                            aboutOpen = true;
+                          }}
+                          aria-label="About Alcove and developer"
+                        >
+                          <span class="menu-row-main">
+                            <Icon name="info" size={15} />
+                            <span>About Alcove</span>
+                          </span>
+                          <span class="menu-pill-tag">A.S.</span>
+                        </Button.Root>
                       </div>
                     {/if}
                   </div>
@@ -1570,6 +1599,11 @@
   onToggleTheme={(next) => toggleTheme(next)}
   onAddSubject={(name, color) => void handleAddSubject(name, color)}
   onDeleteSubject={(id) => handleDeleteSubject(id)}
+/>
+
+<AboutDialog
+  bind:open={aboutOpen}
+  onOpenUrl={(url) => openExternalUrl(url)}
 />
 
 <style>

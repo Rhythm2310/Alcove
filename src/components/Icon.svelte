@@ -22,7 +22,9 @@
     | "minimize"
     | "maximize"
     | "restore"
-    | "more";
+    | "more"
+    | "info"
+    | "external";
 
   interface Props {
     name: IconName;
@@ -117,5 +119,13 @@
     <circle cx="5.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
     <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
     <circle cx="18.5" cy="12" r="1.4" fill="currentColor" stroke="none" />
+  {:else if name === "info"}
+    <circle cx="12" cy="12" r="9" />
+    <line x1="12" y1="16" x2="12" y2="11.5" />
+    <circle cx="12" cy="8.2" r="0.7" fill="currentColor" stroke="none" />
+  {:else if name === "external"}
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
   {/if}
 </svg>
